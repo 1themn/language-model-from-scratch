@@ -18,7 +18,7 @@ For example, using `#` as our start and end token:
 
 We can count how many times these pairs occur in the dataset and basically play around with probabilities.
 
-We store these counts in a PyTorch tensor where the row represents the first character and the column represents the second character. With 44 characters in our vocabulary, we get a 30 × 30 count matrix.
+We store these counts in a PyTorch tensor where the row represents the first character and the column represents the second character. With 30 characters in our vocabulary, we get a 30 × 30 count matrix.
 
 ## Sampling from the model
 
