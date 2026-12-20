@@ -6,7 +6,7 @@ The idea behind this character-level generative model is that sequences of chara
 
 Let's take 'Boston' and 'Houston', and we can see the 'ton' part of the sequence tells us that 't' is followed by 'o', which is followed by 'n', and that the word is likely to end at the letter 'n'.
 
-There are about 31K US city names in the dataset, so we have tons of such structures to model.
+There are about 31K US city names in the dataset, and about 20k after preprocessing. So we have tons of such structures to model.
 
 ## Bigram
 
@@ -18,20 +18,21 @@ For example, using `#` as our start and end token:
 
 We can count how many times these pairs occur in the dataset and basically play around with probabilities.
 
-We store these counts in a PyTorch tensor where the row represents the first character and the column represents the second character. With 44 characters in our vocabulary, we get a 44 × 44 count matrix.
+We store these counts in a PyTorch tensor where the row represents the first character and the column represents the second character. With 44 characters in our vocabulary, we get a 30 × 30 count matrix.
 
 ## Sampling from the model
 
 By looking at the previous character, we can calculate the probabilities of the next character and sample that from the model. Now the current character is going to be our previous character for the next character.
 
-We keep doing this until the model samples our special token (`#`). That would give us our generated sequence.
+We keep doing this until the model samples our special token (`.`). That would give us our generated sequence.
 
 Some of the words I generated:
 
-- `wnoroarmile#`
-- `wen#`
-- `t#`
-- `ngre#`
+- `sovalairile gat pary.`
+- `st.`
+- `igarky.`
+- `ca.`
+- `pangh.`
 
 My first impression of the "generated" words would be: what a terrible model! It's mainly because we are sampling from probabilities that only depend on the previous character.
 
@@ -45,7 +46,7 @@ We can calculate the likelihood of generating the US city names in our dataset b
 
 Since these probabilities are going to be very small, we calculate the negative log-likelihood and take the mean over all the bigrams.
 
-The mean negative log-likelihood I got was **2.5512**.
+The mean negative log-likelihood I got was **2.5665**.
 
 We could treat this number as our baseline loss and try to match it while training the neural net.
 
@@ -61,14 +62,14 @@ From the probability matrix, we could calculate the mean negative log-likelihood
 
 Initially, the loss is going to be higher, so we try to minimize it by performing backpropagation and updating the weights using gradient descent.
 
-My minimized loss went down to **2.596**, including the regularization term, and the original mean negative log-likelihood was **2.55**.
+My minimized loss went down to **2.5978**, including the regularization term, and the original mean negative log-likelihood was **2.5665**.
 
 ## Comparing the predictions
 
 | Model | Loss |
 |---|---:|
-| Probability-based model (NLL) | 2.5512 |
-| Neural network (regularized loss) | 2.5956 |
+| Probability-based model (NLL) | 2.5665 |
+| Neural network (regularized loss) | 2.5978 |
 
 There's not much difference in the generated words from those two, which should be expected, as we are trying to learn similar next-character probabilities.
 
