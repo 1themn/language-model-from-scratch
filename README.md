@@ -10,76 +10,30 @@ There are about 31K US city names in the dataset, and about 20k after preprocess
 
 ## Bigram
 
-We take pairs of characters in a word to determine what character is likely to follow the previous character: `[previous, current]`.
+Let's take 'chicago' and break it down into pairs of characters, using `.` to mark the start and end of the name.
 
-For example, using `#` as our start and end token:
+`.c, ch, hi, ic, ca, ag, go, o.`
 
-`#c, ch, hi, ic, ca, ag, go, o#`
+We count how often each pair occurs in our dataset. So if we just sampled 'c', we can look at how often each character followed 'c' and use those probabilities to sample the next one.
 
-We can count how many times these pairs occur in the dataset and basically play around with probabilities.
+I got a mean negative log-likelihood of **2.5665**. I also trained a linear neural network to learn similar probabilities and got a loss of **2.5978**, including regularization.
 
-We store these counts in a PyTorch tensor where the row represents the first character and the column represents the second character. With 30 characters in our vocabulary, we get a 30 × 30 count matrix.
+Some of the names I got were `sovalairile gat pary.`, `st.` and `igarky.`
 
-## Sampling from the model
+The problem here is that by the time we get to the 'n' in 'boston', the model has no idea that we just saw 'to'.
 
-By looking at the previous character, we can calculate the probabilities of the next character and sample that from the model. Now the current character is going to be our previous character for the next character.
+[Notebook](build_lm.ipynb) · [Blog post](https://mnptl.com/blog.html?post=lm)
 
-We keep doing this until the model samples our special token (`.`). That would give us our generated sequence.
+## MLP
 
-Some of the words I generated:
+Now, what if we look at the previous three characters? Going back to 'boston' and 'houston', we can now learn how likely a name is to end after 'ton'.
 
-- `sovalairile gat pary.`
-- `st.`
-- `igarky.`
-- `ca.`
-- `pangh.`
+I trained a multilayer perceptron (MLP) to do just that. We pluck out a 10-dimensional embedding for each of the three characters, concatenate them and pass the resulting 30 numbers through a hidden layer of 200 neurons to predict the next character.
 
-My first impression of the "generated" words would be: what a terrible model! It's mainly because we are sampling from probabilities that only depend on the previous character.
+The interesting thing here is that we learn the embeddings along with the weights and biases of the network.
 
-## Evaluating the model
+I got a training loss of **1.9861** and a validation loss of **2.0486**. The bigram loss was calculated on the whole dataset, so this isn't quite a fair comparison.
 
-So far, all we dealt with were probabilities, and now we can move to an actual neural net (linear).
+This time around, I got names like `kelake.`, `south ridge.` and `destawood.`
 
-Before we do that, we need some kind of metric to compare our probability-based model to the linear neural network.
-
-We can calculate the likelihood of generating the US city names in our dataset by multiplying the conditional probabilities of their characters.
-
-Since these probabilities are going to be very small, we calculate the negative log-likelihood and take the mean over all the bigrams.
-
-The mean negative log-likelihood I got was **2.5665**.
-
-We could treat this number as our baseline loss and try to match it while training the neural net.
-
-## Neural network
-
-For a neural network, we need an input and an output. The inputs are going to have all the previous characters stored in the bigram pairs, and the outputs are going to have the corresponding next characters.
-
-We one-hot encode our inputs and multiply them by a randomly initialized weight matrix.
-
-`One-hot encoded inputs → Matrix multiplication → Logits → Softmax → Probabilities`
-
-From the probability matrix, we could calculate the mean negative log-likelihood and try to match our original negative log-likelihood.
-
-Initially, the loss is going to be higher, so we try to minimize it by performing backpropagation and updating the weights using gradient descent.
-
-My minimized loss went down to **2.5978**, including the regularization term, and the original mean negative log-likelihood was **2.5665**.
-
-## Comparing the predictions
-
-| Model | Loss |
-|---|---:|
-| Probability-based model (NLL) | 2.5665 |
-| Neural network (regularized loss) | 2.5978 |
-
-There's not much difference in the generated words from those two, which should be expected, as we are trying to learn similar next-character probabilities.
-
-And maybe this is all we could do anyways with a bigram model.
-
-Both models only look at one previous character at a time, regardless of whether the probabilities come from occurrence counts or learned weights.
-
-I will implement more complex models for that in the project later.
-
-## Further reading
-
-I have written a more detailed blog on my portfolio website, going through the mathematical explanations, code implementations, and my thought process while building this model.
-https://mnptl.com/blog.html?post=lm 
+[Notebook](build_lm_mlp.ipynb) · [Blog post](https://mnptl.com/blog.html?post=lm)
