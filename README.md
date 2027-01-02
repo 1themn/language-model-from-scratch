@@ -36,7 +36,7 @@ I got a training loss of **1.9861** and a validation loss of **2.0486**. The big
 
 This time around, I got names like `kelake.`, `south ridge.` and `destawood.`
 
-[Notebook](build_lm_mlp.ipynb) · [Blog post](https://mnptl.com/blog.html?post=lm)
+[Notebook](build_lm_mlp.ipynb) · [Blog post](https://mnptl.com/blog.html?post=mlp)
 
 ## MLP 2 — Notes and experiments
 
@@ -44,4 +44,4 @@ What happens if we start with weights that are too large or too small? In this n
 
 I also introduce batch normalization by implementing it from scratch. Before applying `tanh`, we use the mean and standard deviation of each neuron's inputs across the minibatch to normalize them. We also keep running estimates of those values so we can generate one name at a time.
 
-[Notebook](build_lm_mlp2.ipynb)
+[Notebook](build_lm_mlp2.ipynb) · [Blog post](https://mnptl.com/blog.html?post=mlp2)
